@@ -1,0 +1,39 @@
+name: Compile all C programs
+
+# Verifies that every .c file under src/ compiles cleanly with gcc.
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install gcc
+        run: sudo apt-get update && sudo apt-get install -y gcc
+
+      - name: Compile every C source file
+        run: |
+          set -e
+          fail=0
+          total=0
+          while IFS= read -r -d '' file; do
+            total=$((total+1))
+            out="${file%.c}.out"
+            echo "::group::Compiling $file"
+            if gcc -std=c11 -Wall -Wextra -o "$out" "$file" -lm; then
+              echo "OK: $file"
+            else
+              echo "::error file=$file::Compilation failed"
+              fail=$((fail+1))
+            fi
+            echo "::endgroup::"
+          done < <(find src -name '*.c' -print0 | sort -z)
+          echo "-----------------------------------------"
+          echo "Compiled $total files, $fail failed."
+          if [ "$fail" -ne 0 ]; then exit 1; fi

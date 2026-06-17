@@ -1,0 +1,7 @@
+# Normalize line endings: keep LF in the repository for all text files.
+* text=auto eol=lf
+*.c   text eol=lf
+*.h   text eol=lf
+*.md  text eol=lf
+*.sh  text eol=lf
+*.yml text eol=lf
